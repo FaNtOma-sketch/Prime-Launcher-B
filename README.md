@@ -26,7 +26,7 @@ Icon=nvidia-settings
 Terminal=false
 Type=Application
 Categories=Utility;
-StartupWMClass=Prime-Run Launcher
+StartupWMClass=prime-launcher
 EOF
 ```
 
@@ -43,38 +43,90 @@ After creating the desktop file, the application will appear in the menu as "Pri
 ### Bind to a hotkey:
 You can configure launching via a hotkey in your desktop environment settings.
 
-## Usage Examples
+## How to Use
 
-After launching the program, enter the application name:
-- `steam` - for Steam
-- `lutris` - for Lutris
-- `minecraft-launcher` - for Minecraft
-- `blender` - for Blender
-- etc.
+The launcher provides multiple ways to work with applications:
 
-Press Enter or click the "Launch" button to run.
+1. **Search and click**: Type in the search field to filter applications, then click on any app to launch it
+2. **Pin applications**: Right-click on any app and select "Pin to top" to add it to your pinned apps section
+3. **Unpin applications**: Right-click on a pinned app and select "Unpin" to remove it
+4. **Direct command**: Type a command in the bottom field and press Enter or click "Launch"
 
 ## Features
 
-- Minimalist interface
-- Automatic application launch via prime-run
-- No console window opens
-- Window automatically closes after launching application
-- Window is centered on screen
-- English/Russian language switcher (EN button in top-right corner)
-- Respects system cursor theme
-- Proper taskbar/panel display with correct icon
+- **All installed applications displayed** - Shows every application from your system
+- **Real-time search** - Filter applications as you type
+- **Pin favorite apps** - Right-click any app to pin it to the top for quick access
+- **Persistent settings** - Your pinned apps and language preference are saved automatically
+- **Minimalist interface** with clean design
+- **Automatic application launch** via prime-run (uses NVIDIA GPU)
+- **No console window** opens
+- **Window automatically closes** after launching application
+- **Window is centered** on screen
+- **English/Russian language switcher** - Remembers your preference
+- **Respects system theme**: Uses your system's cursor theme and font
+- **Proper taskbar display**: Correctly shows as "Prime-Run Launcher" (not python3)
+- **Scrollable app lists** - Browse through all your applications
 
-## New Features
+## New Features in This Version
 
-### Language Switcher
-- Click the "RU" button (in English mode) or "EN" button (in Russian mode) in the top-right corner to switch languages
-- The interface will update immediately
+### Pinned Applications
+- **Right-click to pin**: Right-click any application and select "Pin to top"
+- **Dedicated pinned section**: Pinned apps appear at the top in their own section
+- **Visual indicator**: Pinned apps show a 📌 emoji next to their name
+- **Easy unpinning**: Right-click a pinned app and select "Unpin"
+- **Persistent across sessions**: Your pinned apps are saved and restored
 
-### Fixed Issues
-- Application now displays correctly in taskbar/panel with proper name and icon
-- Uses system cursor theme instead of default cursor
-- Proper window class for better desktop integration
+### Persistent Settings
+- **Language preference saved**: Your chosen language (English/Russian) is remembered
+- **Pinned apps saved**: Your pinned applications are preserved between sessions
+- **Config file location**: `~/.config/prime-launcher/config.json`
+- **Automatic saving**: Settings are saved immediately when you make changes
+
+### Complete Application List with Search
+- Displays ALL installed applications from your system
+- Real-time search filtering - just start typing to find apps
+- Search by application name or command
+- Scrollable list to browse all apps
+- Each app shows its icon and full name
+- Pinned apps are excluded from the main list to avoid duplication
+
+### System Theme Integration
+- Uses your system's default font (no hardcoded fonts)
+- Respects your cursor theme completely
+- Follows your desktop environment's look and feel
+
+## Configuration File
+
+Settings are stored in `~/.config/prime-launcher/config.json`:
+
+```json
+{
+  "language": "en",
+  "pinned_apps": [
+    {
+      "name": "Steam",
+      "icon": "steam",
+      "exec": "steam"
+    }
+  ]
+}
+```
+
+You can manually edit this file if needed, but the launcher will update it automatically.
+
+## Troubleshooting
+
+### Application still shows as "python3" in panel
+1. Make sure you're using the updated script with `os.environ['RESOURCE_NAME'] = 'prime-launcher'`
+2. Close and reopen the application
+3. If using a .desktop file, ensure `StartupWMClass=prime-launcher` is set
+4. Some window managers cache window classes - try logging out and back in
+
+### Pinned apps not saving
+1. Check that `~/.config/prime-launcher/` directory exists and is writable
+2. Look for errors in the terminal when running the launcher
+3. Verify the config file at `~/.config/prime-launcher/config.json`
 
 ---
 
@@ -106,7 +158,7 @@ Icon=nvidia-settings
 Terminal=false
 Type=Application
 Categories=Utility;
-StartupWMClass=Prime-Run Launcher
+StartupWMClass=prime-launcher
 EOF
 ```
 
@@ -123,35 +175,87 @@ python3 ~/.local/bin/prime-launcher.py
 ### Привязка к горячей клавише:
 Вы можете настроить запуск через горячую клавишу в настройках вашего окружения рабочего стола.
 
-## Примеры использования
+## Как использовать
 
-После запуска программы введите название приложения:
-- `steam` - для Steam
-- `lutris` - для Lutris
-- `minecraft-launcher` - для Minecraft
-- `blender` - для Blender
-- и т.д.
+Лаунчер предоставляет несколько способов работы с приложениями:
 
-Нажмите Enter или кнопку "Launch"/"Войти" для запуска.
+1. **Поиск и клик**: Введите текст в поле поиска для фильтрации приложений, затем нажмите на любое приложение для запуска
+2. **Закрепление приложений**: Щелкните правой кнопкой мыши по любому приложению и выберите "Закрепить" чтобы добавить его в секцию закрепленных
+3. **Открепление приложений**: Щелкните правой кнопкой мыши по закрепленному приложению и выберите "Открепить"
+4. **Прямая команда**: Введите команду в нижнее поле и нажмите Enter или кнопку "Войти"/"Launch"
 
 ## Особенности
 
-- Минималистичный интерфейс
-- Автоматический запуск приложений через prime-run
-- Консоль не открывается
-- Окно автоматически закрывается после запуска приложения
-- Окно центрируется на экране
-- Переключатель языка английский/русский (кнопка в правом верхнем углу)
-- Использует системную тему курсора
-- Корректное отображение в панели задач с правильной иконкой
+- **Все установленные приложения отображаются** - Показывает каждое приложение из вашей системы
+- **Поиск в реальном времени** - Фильтрация приложений по мере ввода
+- **Закрепление избранных приложений** - Щелкните правой кнопкой по любому приложению чтобы закрепить его вверху для быстрого доступа
+- **Сохранение настроек** - Ваши закрепленные приложения и выбор языка сохраняются автоматически
+- **Минималистичный интерфейс** с чистым дизайном
+- **Автоматический запуск приложений** через prime-run (использует NVIDIA GPU)
+- **Консоль не открывается**
+- **Окно автоматически закрывается** после запуска приложения
+- **Окно центрируется** на экране
+- **Переключатель языка** английский/русский - Запоминает ваш выбор
+- **Следует системной теме**: Использует курсор и шрифты вашей системы
+- **Правильное отображение в панели**: Корректно показывается как "Prime-Run Launcher" (не python3)
+- **Прокручиваемые списки приложений** - Просматривайте все ваши приложения
 
-## Новые возможности
+## Новые возможности в этой версии
 
-### Переключатель языка
-- Нажмите кнопку "RU" (в английском режиме) или "EN" (в русском режиме) в правом верхнем углу для смены языка
-- Интерфейс обновится мгновенно
+### Закрепленные приложения
+- **Правый клик для закрепления**: Щелкните правой кнопкой по любому приложению и выберите "Закрепить"
+- **Отдельная секция закрепленных**: Закрепленные приложения появляются вверху в своей секции
+- **Визуальный индикатор**: Закрепленные приложения показывают эмодзи 📌 рядом с именем
+- **Легкое открепление**: Щелкните правой кнопкой по закрепленному приложению и выберите "Открепить"
+- **Сохранение между сеансами**: Ваши закрепленные приложения сохраняются и восстанавливаются
 
-### Исправленные проблемы
-- Приложение теперь корректно отображается в панели задач с правильным именем и иконкой
-- Использует системную тему курсора вместо стандартного
-- Правильный класс окна для лучшей интеграции с рабочим столом
+### Сохранение настроек
+- **Выбор языка сохраняется**: Ваш выбранный язык (английский/русский) запоминается
+- **Закрепленные приложения сохраняются**: Ваши закрепленные приложения сохраняются между сеансами
+- **Расположение файла конфигурации**: `~/.config/prime-launcher/config.json`
+- **Автоматическое сохранение**: Настройки сохраняются сразу при внесении изменений
+
+### Полный список приложений с поиском
+- Отображает ВСЕ установленные приложения из вашей системы
+- Фильтрация поиска в реальном времени - просто начните печатать для поиска приложений
+- Поиск по имени приложения или команде
+- Прокручиваемый список для просмотра всех приложений
+- Каждое приложение показывает свою иконку и полное имя
+- Закрепленные приложения исключены из основного списка чтобы избежать дублирования
+
+### Интеграция с системной темой
+- Использует системный шрифт по умолчанию (без жестко заданных шрифтов)
+- Полностью следует вашей теме курсора
+- Следует внешнему виду вашего окружения рабочего стола
+
+## Файл конфигурации
+
+Настройки хранятся в `~/.config/prime-launcher/config.json`:
+
+```json
+{
+  "language": "ru",
+  "pinned_apps": [
+    {
+      "name": "Steam",
+      "icon": "steam",
+      "exec": "steam"
+    }
+  ]
+}
+```
+
+Вы можете вручную редактировать этот файл при необходимости, но лаунчер обновит его автоматически.
+
+## Решение проблем
+
+### Приложение все еще показывается как "python3" в панели
+1. Убедитесь, что используете обновленный скрипт с `os.environ['RESOURCE_NAME'] = 'prime-launcher'`
+2. Закройте и снова откройте приложение
+3. Если используете .desktop файл, убедитесь что установлен `StartupWMClass=prime-launcher`
+4. Некоторые оконные менеджеры кэшируют классы окон - попробуйте выйти из системы и войти снова
+
+### Закрепленные приложения не сохраняются
+1. Проверьте что директория `~/.config/prime-launcher/` существует и доступна для записи
+2. Ищите ошибки в терминале при запуске лаунчера
+3. Проверьте файл конфигурации в `~/.config/prime-launcher/config.json`
