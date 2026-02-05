@@ -172,12 +172,36 @@ class PrimeLauncher(QWidget):
                     if not name or not exec_cmd:
                         continue
                     
-                    # Извлекаем команду без аргументов
-                    exec_base = exec_cmd.split()[0] if exec_cmd else ''
-                    # Убираем спецсимволы
-                    for symbol in ['%u', '%U', '%f', '%F', '%c', '%k', '%i']:
-                        exec_base = exec_base.replace(symbol, '')
-                    exec_base = exec_base.strip()
+                    # Определяем тип приложения (Flatpak или обычное)
+                    is_flatpak = False
+                    exec_base = exec_cmd
+                    
+                    # Проверяем, является ли это Flatpak приложением
+                    if '/flatpak' in str(desktop_file) or 'flatpak run' in exec_cmd.lower():
+                        is_flatpak = True
+                        # Извлекаем Flatpak app ID из имени файла или команды
+                        if 'flatpak run' in exec_cmd:
+                            # Парсим команду типа: flatpak run --branch=stable --arch=x86_64 com.valvesoftware.Steam
+                            parts = exec_cmd.split()
+                            for i, part in enumerate(parts):
+                                if part == 'run' and i + 1 < len(parts):
+                                    # Следующий аргумент после 'run' - это app ID (или флаг)
+                                    for j in range(i + 1, len(parts)):
+                                        if not parts[j].startswith('-'):
+                                            exec_base = parts[j]
+                                            break
+                                    break
+                        else:
+                            # Извлекаем app ID из имени файла (например: com.valvesoftware.Steam.desktop)
+                            app_id = desktop_file.stem
+                            exec_base = app_id
+                    else:
+                        # Обычное приложение - извлекаем команду без аргументов
+                        exec_base = exec_cmd.split()[0] if exec_cmd else ''
+                        # Убираем спецсимволы
+                        for symbol in ['%u', '%U', '%f', '%F', '%c', '%k', '%i']:
+                            exec_base = exec_base.replace(symbol, '')
+                        exec_base = exec_base.strip()
                     
                     # Избегаем дубликатов по имени
                     if name.lower() in seen_names:
@@ -187,7 +211,8 @@ class PrimeLauncher(QWidget):
                     apps.append({
                         'name': name,
                         'icon': icon,
-                        'exec': exec_base
+                        'exec': exec_base,
+                        'is_flatpak': is_flatpak
                     })
                     
                 except Exception:
@@ -345,7 +370,8 @@ class PrimeLauncher(QWidget):
                 continue
                 
             app_btn = AppButton(app, is_pinned=True)
-            app_btn.clicked.connect(lambda checked, exec_cmd=app['exec']: self.launch_app_direct(exec_cmd))
+            is_flatpak = app.get('is_flatpak', False)
+            app_btn.clicked.connect(lambda checked, exec_cmd=app['exec'], fp=is_flatpak: self.launch_app_direct(exec_cmd, fp))
             app_btn.unpin_requested.connect(self.unpin_app)
             self.pinned_layout.addWidget(app_btn)
         
@@ -371,7 +397,8 @@ class PrimeLauncher(QWidget):
                 continue
                 
             app_btn = AppButton(app, is_pinned=False)
-            app_btn.clicked.connect(lambda checked, exec_cmd=app['exec']: self.launch_app_direct(exec_cmd))
+            is_flatpak = app.get('is_flatpak', False)
+            app_btn.clicked.connect(lambda checked, exec_cmd=app['exec'], fp=is_flatpak: self.launch_app_direct(exec_cmd, fp))
             app_btn.pin_requested.connect(self.pin_app)
             self.apps_layout.addWidget(app_btn)
         
@@ -418,15 +445,25 @@ class PrimeLauncher(QWidget):
         if app_name:
             self.launch_app_direct(app_name)
     
-    def launch_app_direct(self, exec_cmd):
+    def launch_app_direct(self, exec_cmd, is_flatpak=False):
         """Запуск приложения через prime-run"""
         try:
-            subprocess.Popen(
-                ['prime-run', exec_cmd],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                start_new_session=True
-            )
+            if is_flatpak:
+                # Для Flatpak приложений используем: prime-run flatpak run <app-id>
+                subprocess.Popen(
+                    ['prime-run', 'flatpak', 'run', exec_cmd],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    start_new_session=True
+                )
+            else:
+                # Для обычных приложений
+                subprocess.Popen(
+                    ['prime-run', exec_cmd],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    start_new_session=True
+                )
             self.close()
         except Exception as e:
             print(f"Error launching: {e}")
